@@ -1,0 +1,38 @@
+{
+	"name": "openclaw-memory-context-bridge",
+	"version": "0.1.0",
+	"type": "module",
+	"description": "Auto-inject QMD memories into sessions and capture facts to memory files. No separate vector DB required.",
+	"license": "MIT",
+	"author": "Wojtek Grabski <wojtek.j.grabski@gmail.com>",
+	"repository": {
+		"type": "git",
+		"url": "https://github.com/mostlydev/openclaw-memory-context-bridge"
+	},
+	"keywords": [
+		"openclaw",
+		"memory",
+		"qmd",
+		"session-continuity",
+		"context-injection"
+	],
+	"peerDependencies": {
+		"openclaw": ">=2026.1.29"
+	},
+	"dependencies": {
+		"@sinclair/typebox": "0.34.48"
+	},
+	"scripts": {
+		"check-types": "bunx tsc --noEmit",
+		"lint": "bunx @biomejs/biome ci .",
+		"lint:fix": "bunx @biomejs/biome check --write ."
+	},
+	"devDependencies": {
+		"typescript": "^5.9.3"
+	},
+	"openclaw": {
+		"extensions": [
+			"./index.ts"
+		]
+	}
+}

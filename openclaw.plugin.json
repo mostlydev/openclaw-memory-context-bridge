@@ -1,0 +1,53 @@
+{
+	"id": "memory-context-bridge",
+	"kind": "memory",
+	"configSchema": {
+		"type": "object",
+		"additionalProperties": false,
+		"properties": {
+			"autoRecall": {
+				"type": "boolean"
+			},
+			"autoCapture": {
+				"type": "boolean"
+			},
+			"recallLimit": {
+				"type": "number"
+			},
+			"captureMax": {
+				"type": "number"
+			},
+			"captureTriggers": {
+				"type": "array",
+				"items": {
+					"type": "string"
+				}
+			}
+		}
+	},
+	"uiHints": {
+		"autoRecall": {
+			"label": "Auto-Recall",
+			"help": "Inject relevant QMD memories on every message (deduped per session)"
+		},
+		"autoCapture": {
+			"label": "Auto-Capture",
+			"help": "Save important facts to memory/*.md files after conversations"
+		},
+		"recallLimit": {
+			"label": "Recall Limit",
+			"help": "Max memory chunks to retrieve per search (default: 5)",
+			"advanced": true
+		},
+		"captureMax": {
+			"label": "Capture Max",
+			"help": "Max facts to capture per conversation (default: 3)",
+			"advanced": true
+		},
+		"captureTriggers": {
+			"label": "Extra Capture Triggers",
+			"help": "Additional regex patterns that trigger fact capture (case-insensitive)",
+			"advanced": true
+		}
+	}
+}
