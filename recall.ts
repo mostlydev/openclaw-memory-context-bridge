@@ -48,14 +48,39 @@ function getOrCreateChunkSet(sessionKey: string): Set<string> {
 
 /**
  * Extract text snippets from the memory search tool result.
- * The tool returns content like "Found N results:\n\n1. snippet\n2. snippet..."
- * We parse out the individual snippets.
+ * The tool returns JSON: {"results": [{path, score, snippet, ...}], "provider": "qmd", ...}
+ * We extract the snippet text from each result.
+ * Falls back to line-based parsing for non-JSON formats.
  */
 function parseSearchResults(resultText: string): string[] {
+	// Try JSON format first (OpenClaw memory_search tool returns this)
+	try {
+		const parsed = JSON.parse(resultText)
+		if (parsed && Array.isArray(parsed.results)) {
+			const snippets: string[] = []
+			for (const result of parsed.results) {
+				if (result && typeof result === "object") {
+					const r = result as Record<string, unknown>
+					// Use snippet field, fall back to content
+					const text = (r.snippet ?? r.content ?? r.text) as string | undefined
+					if (typeof text === "string" && text.length > 0) {
+						// Include path context if available
+						const path = r.path as string | undefined
+						const prefix = path ? `[${path}] ` : ""
+						snippets.push(`${prefix}${text.trim()}`)
+					}
+				}
+			}
+			return snippets
+		}
+	} catch {
+		// Not JSON, fall through to line-based parsing
+	}
+
+	// Fallback: line-based parsing for numbered/bulleted lists
 	const lines = resultText.split("\n").filter((l) => l.trim().length > 0)
 	const snippets: string[] = []
 	for (const line of lines) {
-		// Match lines like "1. [path:lines] snippet text" or "- snippet text"
 		const match = line.match(/^\d+\.\s+(.+)$/) || line.match(/^-\s+(.+)$/)
 		if (match) {
 			snippets.push(match[1].trim())
@@ -97,11 +122,11 @@ export function buildRecallHandler(api: OpenClawPluginApi, cfg: ContextBridgeCon
 				needsSeeding.delete(sessionKey)
 
 				const recentTexts = extractRecentTexts(event.messages, 20)
-				// Pick up to 3 diverse queries from recent conversation
 				const seedQueries = pickSeedQueries(recentTexts, 3)
+				api.logger.info?.(`memory-context-bridge: seed mode, ${seedQueries.length} seed queries`)
 
 				for (const query of seedQueries) {
-					const result = await tool.execute("seed-recall", { query, limit: cfg.recallLimit })
+					const result = await tool.execute("seed-recall", { query, maxResults: cfg.recallLimit })
 					const text = extractResultText(result)
 					if (text) {
 						allSnippets.push(...parseSearchResults(text))
@@ -112,7 +137,7 @@ export function buildRecallHandler(api: OpenClawPluginApi, cfg: ContextBridgeCon
 			// Per-message recall: always search with the current prompt
 			const result = await tool.execute("msg-recall", {
 				query: event.prompt,
-				limit: cfg.recallLimit,
+				maxResults: cfg.recallLimit,
 			})
 			const text = extractResultText(result)
 			if (text) {

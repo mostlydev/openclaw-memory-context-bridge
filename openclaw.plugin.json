@@ -1,6 +1,6 @@
 {
 	"id": "memory-context-bridge",
-	"kind": "memory",
+	"kind": "extension",
 	"configSchema": {
 		"type": "object",
 		"additionalProperties": false,

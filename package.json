@@ -1,5 +1,5 @@
 {
-	"name": "openclaw-memory-context-bridge",
+	"name": "memory-context-bridge",
 	"version": "0.1.0",
 	"type": "module",
 	"description": "Auto-inject QMD memories into sessions and capture facts to memory files. No separate vector DB required.",
